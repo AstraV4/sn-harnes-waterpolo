@@ -12,6 +12,14 @@ npm run build          # site de production dans dist/
 npm run build:preview  # aperçu autonome en un seul fichier HTML (preview/index.html)
 ```
 
+## Mise en ligne
+
+Chaque envoi sur `main` publie le site sur GitHub Pages (`.github/workflows/deploy.yml`) :
+https://astrav4.github.io/sn-harnes-waterpolo/
+
+Tant que `DEMO_DATA` vaut `true` dans `src/data.js`, un bandeau « Maquette · données de
+démonstration » s'affiche en bas de page.
+
 ## Modifier le contenu
 
 Tout le contenu se trouve dans `src/data.js` : chiffres clés, matchs et scores, horaires,
