@@ -1,4 +1,4 @@
-import { ArrowUpRight, Mail, MapPin } from 'lucide-react'
+import { ArrowUpRight, Globe, MapPin } from 'lucide-react'
 import { CLUB, NAV, PHOTO_CREDITS } from '../data'
 import { setCalm, useCalm } from '../lib/motion'
 import { Waves, Wordmark } from './ui'
@@ -11,8 +11,8 @@ export default function Footer() {
         <div>
           <Wordmark />
           <p className="mt-5 max-w-xs leading-relaxed text-white/60">
-            Club de water-polo de Harnes, affilié à la Fédération française de natation. De l’école de water-polo
-            aux équipes seniors masculine et féminine.
+            Section water-polo du Sport Nautique de Harnes, affilié à la Fédération française de natation. Nationale 1
+            masculine, Nationale 3 et U14 en entente.
           </p>
         </div>
         <nav aria-label="Liens rapides">
@@ -28,17 +28,20 @@ export default function Footer() {
           </ul>
         </nav>
         <div>
-          <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-white/45">Nous suivre</h2>
+          <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-white/45">Sources officielles</h2>
           <ul className="mt-4 space-y-1">
-            {CLUB.socials.map((s) => (
-              <li key={s.label}>
+            {[
+              ['Calendrier FFN', CLUB.ffnUrl],
+              ['Site du club', CLUB.website],
+            ].map(([l, url]) => (
+              <li key={l}>
                 <a
-                  href={s.url}
+                  href={url}
                   target="_blank"
                   rel="noreferrer"
                   className="group inline-flex min-h-11 items-center gap-1.5 text-white/75 transition hover:text-neon"
                 >
-                  {s.label}
+                  {l}
                   <ArrowUpRight size={15} className="transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                 </a>
               </li>
@@ -49,8 +52,8 @@ export default function Footer() {
           <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-white/45">Contact</h2>
           <ul className="mt-4 space-y-1 text-white/75">
             <li>
-              <a href={`mailto:${CLUB.email}`} className="inline-flex min-h-11 items-center gap-2 transition hover:text-neon">
-                <Mail size={15} /> {CLUB.email}
+              <a href={CLUB.website} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 transition hover:text-neon">
+                <Globe size={15} /> snharnes.fr
               </a>
             </li>
             <li>

@@ -11,9 +11,8 @@ export function Club() {
       <div className="wrap relative grid gap-14 lg:grid-cols-[1.1fr_1fr] lg:gap-20">
         <div>
           <SectionHead id="club-title" index="01" eyebrow="Le Club" title="Un bassin," accent="une ville.">
-            À Harnes, le water-polo se joue au bassin Marius-Leclercq, en plein centre-ville. On y forme des enfants
-            qui n’avaient jamais touché un ballon, et nos deux équipes seniors, masculine et féminine, défendent les
-            couleurs de la ville en championnat.
+            À Harnes, le water-polo se joue à la piscine Marius-Leclercq. Le Sport Nautique de Harnes y prépare trois
+            équipes qui défendent les couleurs de la ville cette saison : la Nationale 1 masculine, la Nationale 3 et les U14.
           </SectionHead>
           <Reveal delay={0.15}>
             <p className="display mt-12 text-[clamp(2rem,4.2vw,3.4rem)] leading-[0.95] text-white/90">
@@ -45,14 +44,14 @@ export function Teams() {
     <section id="equipes" aria-labelledby="equipes-title" className="relative py-20 md:py-28">
       <div className="wrap">
         <SectionHead id="equipes-title" index="02" eyebrow="Les équipes" title="Une ligne d’eau" accent="pour chacun.">
-          Garçons et filles, hommes et femmes : quatre groupes, un même maillot. On commence là où on en est, on change de groupe quand on est prêt.
+          Trois équipes en championnat cette saison, de la deuxième division nationale au championnat régional des moins de 14 ans.
         </SectionHead>
 
         <div className="mt-14 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           {TEAMS.map((t, i) => (
             <Reveal key={t.id} delay={i * 0.1} className="h-full">
               <motion.a
-                href="#rejoindre"
+                href={t.id === 'debuter' ? '#rejoindre' : '#matchs'}
                 whileHover="hover"
                 className="glass spot group relative flex h-full flex-col overflow-hidden rounded-3xl transition duration-500 hover:-translate-y-0.5 hover:border-neon/40 hover:shadow-[0_30px_80px_-30px_rgba(0,229,255,.45)]"
               >
@@ -87,7 +86,7 @@ export function Teams() {
                     ))}
                   </ul>
                   <span className="mt-auto inline-flex items-center gap-1.5 pt-7 text-sm font-semibold text-neon">
-                    Venir essayer
+                    {t.id === 'debuter' ? 'Contacter le club' : 'Voir le calendrier'}
                     <ArrowUpRight size={16} className="transition duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                   </span>
                 </div>

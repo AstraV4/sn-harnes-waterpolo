@@ -84,7 +84,7 @@ export default function Header() {
 
           <div className="flex items-center gap-2">
             <span className="hidden sm:block">
-              <RippleButton href="#rejoindre">Nous rejoindre</RippleButton>
+              <RippleButton href="#rejoindre">Infos pratiques</RippleButton>
             </span>
             <button
               type="button"
@@ -131,7 +131,7 @@ export default function Header() {
               </ul>
             </nav>
             <RippleButton href="#rejoindre" onClick={() => setOpen(false)} className="relative mt-auto w-full">
-              Nous rejoindre
+              Infos pratiques
             </RippleButton>
           </motion.div>
         )}

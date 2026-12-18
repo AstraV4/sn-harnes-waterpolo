@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion'
 import { CalendarDays, MapPin } from 'lucide-react'
 import WaterShader from './WaterShader'
 import { RippleButton, Waves } from './ui'
-import { CLUB, TEAMS_FILTER } from '../data'
+import { CLUB } from '../data'
 import { dayLabel, hourLabel, nextHomeMatch, pad, splitTime, useNow } from '../lib/matches'
 
 const HERO_IMG = 'photos/hero.webp'
@@ -67,7 +67,6 @@ export default function Hero() {
   const now = useNow()
   const next = nextHomeMatch(null, now)
   const t = next ? splitTime(new Date(next.date) - now) : null
-  const teamLabel = next && TEAMS_FILTER.find((x) => x.id === next.team)?.long
 
   return (
     <section
@@ -163,7 +162,7 @@ export default function Hero() {
           transition={{ duration: 0.9, delay: 0.8, ease }}
         >
           <p className="text-lg leading-relaxed text-white/75 md:text-xl">
-            Garçons et filles, hommes et femmes : de l’école de water-polo aux championnats seniors, un seul club pour apprendre à{' '}
+            De la Nationale 1 aux U14, le Sport Nautique de Harnes fait vivre le water-polo au bassin Marius-Leclercq. Ici, on apprend à{' '}
             <span className="relative inline-flex h-[1.4em] overflow-hidden align-bottom font-semibold text-neon">
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.span
@@ -184,7 +183,7 @@ export default function Hero() {
               <CalendarDays size={18} /> Voir les prochains matchs
             </RippleButton>
             <RippleButton href="#rejoindre" variant="ghost">
-              Réserver un essai gratuit
+              Infos pratiques
             </RippleButton>
           </div>
         </motion.div>
@@ -209,7 +208,7 @@ export default function Hero() {
             Harnes <span className="text-white/40">–</span> {next.opponent}
           </p>
           <p className="mt-1 text-sm text-white/65">
-            {teamLabel} · {dayLabel(next.date)} · {hourLabel(next.date)}
+            {next.comp} · {dayLabel(next.date)} · {hourLabel(next.date)}
           </p>
           <div className="mt-4 grid grid-cols-4 gap-2 text-center">
             {[

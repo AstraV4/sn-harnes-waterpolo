@@ -17,25 +17,29 @@ npm run build:preview  # aperçu autonome en un seul fichier HTML (preview/index
 Chaque envoi sur `main` publie le site sur GitHub Pages (`.github/workflows/deploy.yml`) :
 https://astrav4.github.io/sn-harnes-waterpolo/
 
-Tant que `DEMO_DATA` vaut `true` dans `src/data.js`, un bandeau « Maquette · données de
-démonstration » s'affiche en bas de page.
+Tant que `MOCKUP` vaut `true` dans `src/data.js`, un bandeau « Maquette · photos
+d'illustration » s'affiche en bas de page.
 
 ## Modifier le contenu
 
-Tout le contenu se trouve dans `src/data.js` : chiffres clés, matchs et scores, horaires,
-équipes, galerie, contacts. Le bilan de saison et la forme récente se calculent seuls
-à partir des matchs.
+Tout le contenu se trouve dans `src/data.js` : chiffres clés, matchs et scores, équipes,
+galerie, liens. Le bilan de saison et la forme récente se calculent seuls à partir des matchs.
 
-**Avant la mise en ligne, remplacer les données de démonstration :**
+**Données réelles (vérifiées le 18 décembre 2026) :**
 
-- chiffres clés, horaires, matchs, scores et adversaires (puis `DEMO_DATA = false`) ;
-- adresse e-mail (domaine `.example`) et liens des réseaux sociaux ;
-- `FORM_ENDPOINT` (Formspree, Getform…) pour que le formulaire envoie vraiment ;
-- photos : renseigner le champ `photo` de chaque entrée de `GALLERY` (ex. `/photos/tir.jpg`,
-  fichiers dans `public/photos/`) ; les illustrations SVG disparaissent alors.
+- calendrier 2026-2027 du club sur FFN extraNat (structure 767) : Nationale 1 masculine,
+  Nationale 3 Hauts-de-France poule B, U14 Hauts-de-France en entente avec Lille UC et CN Roye ;
+- scores relevés sur les feuilles de match officielles FFN ;
+- piscine Marius-Leclercq, avenue Henri-Barbusse, 62440 Harnes.
 
-Informations vérifiées (décembre 2026) : SN Harnes engagé en Nationale 1 féminine 2026-2027
-(FFN) ; piscine municipale Marius-Leclercq, centre-ville de Harnes.
+Le club n'a pas d'équipe engagée en Nationale 1 féminine 2026-2027 (6 clubs, extraNat).
+
+**Après chaque journée :** ajouter le score dans `MATCHES` (`score: [Harnes, adversaire]`,
+`tab: [Harnes, adversaire]` en cas de tirs au but) et mettre à jour `DATA_UPDATED`.
+
+**À fournir par le club :** e-mail de contact, réseaux sociaux, horaires d'entraînement,
+conditions d'inscription et photos du club (celles de `public/photos/` montrent d'autres
+clubs, sous licence libre, à titre d'illustration).
 
 ## Structure
 
@@ -43,4 +47,4 @@ Informations vérifiées (décembre 2026) : SN Harnes engagé en Nationale 1 fé
 - `src/components/Matches.jsx` — calendrier filtrable, compte à rebours, bilan, export .ics
 - `src/components/Gallery.jsx` — grille bento et visionneuse plein écran
 - `src/components/Flow.jsx` — barre de progression, bandeau défilant, lumière d'ambiance
-- `src/components/Join.jsx` — formulaire d'essai gratuit et infos pratiques
+- `src/components/Join.jsx` — prochains matchs à domicile, inscription, accès

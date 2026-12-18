@@ -111,9 +111,9 @@ export function Marquee() {
     <div aria-hidden="true" className="relative overflow-hidden border-y border-white/10 bg-abyss/60 py-6 backdrop-blur-sm md:py-8">
       <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-abyss to-transparent md:w-40" />
       <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-abyss to-transparent md:w-40" />
-      <Row items={['SN Harnes', 'Water-polo', 'Hommes · Femmes · Jeunes']} base={-2.2} />
+      <Row items={['SN Harnes', 'Water-polo', 'Nationale 1 · Nationale 3 · U14']} base={-2.2} />
       <div className="mt-2 md:mt-3">
-        <Row items={['Bassin Marius-Leclercq', 'École de water-polo', 'Harnes']} base={1.8} outline />
+        <Row items={['Bassin Marius-Leclercq', 'Pas-de-Calais', 'Harnes']} base={1.8} outline />
       </div>
     </div>
   )

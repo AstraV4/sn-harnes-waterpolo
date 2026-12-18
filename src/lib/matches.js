@@ -4,7 +4,7 @@ import { MATCHES } from '../data'
 export const byDate = (a, b) => new Date(a.date) - new Date(b.date)
 
 export function nextHomeMatch(team, now = Date.now()) {
-  return MATCHES.filter((m) => (!team || m.team === team) && m.home && !m.score && new Date(m.date) > now).sort(byDate)[0]
+  return MATCHES.filter((m) => (!team || m.team === team) && m.home && !m.venueTbc && !m.score && new Date(m.date) > now).sort(byDate)[0]
 }
 
 export function useNow(interval = 1000) {
@@ -31,6 +31,12 @@ export const hourLabel = (d) => fmtHour.format(new Date(d)).replace(':', ' h ')
 
 export const pad = (n) => String(n).padStart(2, '0')
 
+/* V, D ou N du point de vue de Harnes (les tirs au but départagent un nul) */
+export function result(m) {
+  const [a, b] = m.tab && m.score[0] === m.score[1] ? m.tab : m.score
+  return a > b ? 'V' : a < b ? 'D' : 'N'
+}
+
 /* Bilan d'une équipe sur les matchs joués */
 export function seasonSummary(list) {
   const played = list.filter((m) => m.score).sort(byDate)
@@ -39,7 +45,7 @@ export function seasonSummary(list) {
     const [a, b] = m.score
     s.bp += a
     s.bc += b
-    const r = a > b ? 'V' : a < b ? 'D' : 'N'
+    const r = result(m)
     s[r.toLowerCase()] += 1
     s.form.push({ r, m })
   }
@@ -66,7 +72,7 @@ export function downloadIcs(m, club) {
     `DTSTART:${icsDate(start)}`,
     `DTEND:${icsDate(end)}`,
     `SUMMARY:${icsEscape(`Water-polo · ${title} (${m.comp})`)}`,
-    `LOCATION:${icsEscape(m.home ? `${club.pool}, ${club.city}` : m.opponent)}`,
+    `LOCATION:${icsEscape(m.venueTbc ? 'Lieu à confirmer' : m.home ? `${club.pool}, ${club.area}` : m.opponent)}`,
     'END:VEVENT',
     'END:VCALENDAR',
   ]

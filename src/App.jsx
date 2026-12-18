@@ -8,7 +8,7 @@ import Join from './components/Join'
 import Footer from './components/Footer'
 import { Ambient, Marquee, ScrollProgress } from './components/Flow'
 import Spotlight from './components/Spotlight'
-import { DEMO_DATA } from './data'
+import { MOCKUP } from './data'
 
 export default function App() {
   return (
@@ -28,9 +28,9 @@ export default function App() {
         <Join />
       </main>
       <Footer />
-      {DEMO_DATA && (
+      {MOCKUP && (
         <p className="glass fixed bottom-3 left-3 z-[45] rounded-full px-3.5 py-2 text-[0.7rem] font-medium text-white/75">
-          Maquette · données de démonstration
+          Maquette · photos d’illustration
         </p>
       )}
     </>
