@@ -110,7 +110,7 @@ export default function Hero() {
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 1.8, ease }}
       >
-      <motion.div className="absolute inset-0" style={{ y: bgY, scale: bgScale }}>
+      <motion.div className="absolute inset-0 will-change-transform" style={{ y: bgY, scale: bgScale }}>
         {/* Photo d'illustration (Wikimedia Commons, voir PHOTO_CREDITS) : à remplacer par une photo du club. */}
         <img
           src={HERO_IMG}
@@ -144,7 +144,7 @@ export default function Hero() {
         ))}
       </div>
 
-      <motion.div style={{ opacity: fade }} className="wrap flex flex-1 flex-col justify-center pb-24 pt-28 md:pb-40 md:pt-32">
+      <motion.div style={{ opacity: fade }} className="wrap will-change-[opacity] flex flex-1 flex-col justify-center pb-24 pt-28 md:pb-40 md:pt-32">
         <motion.p
           className="eyebrow flex flex-wrap items-center gap-x-3 gap-y-1"
           initial={reduce ? false : { opacity: 0, y: 12 }}

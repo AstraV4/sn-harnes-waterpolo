@@ -93,8 +93,17 @@ export default function WaterShader({ className = '', calm = false, image, focus
 
   useEffect(() => {
     const canvas = ref.current
-    const gl = canvas?.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' })
+    // Sur téléphone et tablette, la photo seule : l'effet d'eau y coûte plus qu'il n'apporte
+    if (!canvas || window.matchMedia('(pointer: coarse)').matches) return
+    const gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' })
     if (!gl) return // la photo en <img> reste visible
+    // Sans accélération matérielle (rendu logiciel), l'effet ralentirait toute la page
+    const dbg = gl.getExtension('WEBGL_debug_renderer_info')
+    const renderer = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : ''
+    if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(renderer)) {
+      gl.getExtension('WEBGL_lose_context')?.loseContext()
+      return
+    }
 
     const sh = (type, src) => {
       const s = gl.createShader(type)
@@ -175,8 +184,7 @@ export default function WaterShader({ className = '', calm = false, image, focus
 
     const resize = () => {
       // Rendu sous-échantillonné puis agrandi par le navigateur : l'eau floue n'a pas besoin de chaque pixel
-      const coarse = window.matchMedia('(pointer: coarse)').matches
-      const dpr = Math.min(window.devicePixelRatio || 1, 1) * (coarse ? 0.45 : 0.6)
+      const dpr = Math.min(window.devicePixelRatio || 1, 1) * 0.6
       canvas.width = Math.max(1, Math.floor(canvas.clientWidth * dpr))
       canvas.height = Math.max(1, Math.floor(canvas.clientHeight * dpr))
       gl.viewport(0, 0, canvas.width, canvas.height)
@@ -189,8 +197,11 @@ export default function WaterShader({ className = '', calm = false, image, focus
       if (e.pointerType === 'mouse') addRipple(e.clientX, e.clientY, 0.55)
     }
     const onDown = (e) => addRipple(e.clientX, e.clientY, 1.4)
+    let scrolledAt = 0
+    const onScroll = () => (scrolledAt = performance.now())
     window.addEventListener('pointermove', onMove, { passive: true })
     window.addEventListener('pointerdown', onDown, { passive: true })
+    window.addEventListener('scroll', onScroll, { passive: true })
 
     let visible = true
     let raf = 0
@@ -209,7 +220,8 @@ export default function WaterShader({ className = '', calm = false, image, focus
       const tick = (n) => {
         if (!visible) return
         // 30 images/s suffisent pour une eau qui ondule, et libèrent le GPU sur les écrans 120 Hz
-        if (ready && n - prev >= 31) {
+        // pendant le défilement, le GPU est laissé au navigateur
+        if (ready && n - prev >= 31 && n - scrolledAt > 180) {
           prev = n
           draw(n)
         }
@@ -238,6 +250,7 @@ export default function WaterShader({ className = '', calm = false, image, focus
       io.disconnect()
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerdown', onDown)
+      window.removeEventListener('scroll', onScroll)
       gl.getExtension('WEBGL_lose_context')?.loseContext()
     }
   }, [calm, image, focus])

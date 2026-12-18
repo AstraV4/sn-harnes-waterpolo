@@ -50,3 +50,23 @@ export function useNoScrollFx() {
   const calm = useCalm()
   return calm || osReduced()
 }
+
+/*
+ * Mode allégé automatique : sans accélération graphique (rendu logiciel), chaque animation
+ * décorative oblige le processeur à recomposer tout l'écran. On les fige dans ce cas.
+ */
+export function detectLite() {
+  try {
+    const gl = document.createElement('canvas').getContext('webgl')
+    let soft = !gl
+    if (gl) {
+      const dbg = gl.getExtension('WEBGL_debug_renderer_info')
+      const r = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : ''
+      soft = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(r)
+      gl.getExtension('WEBGL_lose_context')?.loseContext()
+    }
+    document.documentElement.classList.toggle('lite', soft)
+  } catch {
+    /* détection impossible : on garde les animations */
+  }
+}

@@ -17,7 +17,7 @@ export function ScrollProgress() {
   return (
     <motion.div
       aria-hidden="true"
-      className="fixed inset-x-0 top-0 z-[60] h-[3px] origin-left bg-gradient-to-r from-pool via-neon to-white shadow-[0_0_12px_rgba(0,229,255,.8)]"
+      className="fixed inset-x-0 top-0 z-[60] h-[3px] origin-left bg-gradient-to-r from-pool via-neon to-white will-change-transform"
       style={{ scaleX }}
     />
   )
@@ -87,7 +87,7 @@ function Row({ items, base, outline, active }) {
 
   const content = [...items, ...items]
   return (
-    <motion.div className="flex w-max whitespace-nowrap" style={{ x: tx }}>
+    <motion.div className="flex w-max whitespace-nowrap will-change-transform" style={{ x: tx }}>
       {[0, 1].map((k) => (
         <div key={k} className="flex shrink-0 items-center">
           {content.map((t, i) => (

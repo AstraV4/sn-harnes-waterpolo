@@ -160,6 +160,17 @@ html.calm *, html.calm *::before, html.calm *::after {
 }
 html.calm .bubble { display: none; }
 
+/* Mode allégé (pas d'accélération graphique) : décor figé, contenu et transitions conservés */
+html.lite .wl-move,
+html.lite .wl-hold,
+html.lite .wave-move,
+html.lite .caustics,
+html.lite .scene-caustics,
+html.lite .animate-ping {
+  animation: none !important;
+}
+html.lite .bubble { display: none; }
+
 /* ---------- Hero : ligne de surface qui traverse le titre ---------- */
 .waterline {
   --wl-w: 480px;
