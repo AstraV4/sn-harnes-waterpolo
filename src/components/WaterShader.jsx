@@ -19,7 +19,7 @@ uniform float hasImg;
 uniform vec2 focus;   // point de la photo à garder visible (0..1)
 
 float caustic(vec2 p, float time){
-  for(int i=0;i<4;i++){
+  for(int i=0;i<3;i++){
     float fi=float(i);
     p+=vec2(sin(p.y*1.3+time*.55+fi),cos(p.x*1.1-time*.45+fi*1.7))*.42;
   }
@@ -79,7 +79,7 @@ void main(){
     col=mix(vec3(.0,.20,.34),abyss,smoothstep(.0,.95,depth));
   }
 
-  float c=caustic(q*2.6+vec2(0.,t*.05),t)*.8+caustic(q*4.1-vec2(t*.03,0.),t*1.2)*.45;
+  float c=caustic(q*3.1+vec2(t*.02,t*.04),t)*1.05;
   col+=vec3(0.,.9,1.)*c*mix(.32,.14,hasImg)*(.4+.6*uv.y);
   col+=vec3(.55,.97,1.)*glow*.5;
 
@@ -174,7 +174,9 @@ export default function WaterShader({ className = '', calm = false, image, focus
     }
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
+      // Rendu sous-échantillonné puis agrandi par le navigateur : l'eau floue n'a pas besoin de chaque pixel
+      const coarse = window.matchMedia('(pointer: coarse)').matches
+      const dpr = Math.min(window.devicePixelRatio || 1, 1) * (coarse ? 0.45 : 0.6)
       canvas.width = Math.max(1, Math.floor(canvas.clientWidth * dpr))
       canvas.height = Math.max(1, Math.floor(canvas.clientHeight * dpr))
       gl.viewport(0, 0, canvas.width, canvas.height)
@@ -203,9 +205,14 @@ export default function WaterShader({ className = '', calm = false, image, focus
     }
     function loop() {
       cancelAnimationFrame(raf)
+      let prev = 0
       const tick = (n) => {
         if (!visible) return
-        if (ready) draw(n)
+        // 30 images/s suffisent pour une eau qui ondule, et libèrent le GPU sur les écrans 120 Hz
+        if (ready && n - prev >= 31) {
+          prev = n
+          draw(n)
+        }
         raf = requestAnimationFrame(tick)
       }
       raf = requestAnimationFrame(tick)

@@ -49,8 +49,8 @@ export default function Header() {
       </a>
       <header className="fixed inset-x-0 top-0 z-50 pt-3 md:pt-4">
         <div
-          className={`wrap flex h-16 items-center justify-between gap-4 rounded-2xl pl-4 pr-2 transition-all duration-500 md:h-[4.25rem] md:pl-5 ${
-            scrolled || open ? 'glass bg-abyss/40' : 'border border-transparent'
+          className={`wrap flex h-16 items-center justify-between gap-4 rounded-2xl border pl-4 pr-2 transition-[background-color,border-color,box-shadow] duration-500 md:h-[4.25rem] md:pl-5 ${
+            scrolled || open ? 'frost border-white/10 shadow-[0_20px_50px_-25px_rgba(0,0,0,.7)]' : 'border-transparent'
           }`}
         >
           <a href="#accueil" aria-label="SN Harnes Water-Polo, retour à l'accueil" className="rounded-lg">

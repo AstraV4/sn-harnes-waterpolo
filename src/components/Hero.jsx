@@ -36,6 +36,36 @@ function Line({ children, delay, className = '' }) {
   )
 }
 
+/* Seuls ces chiffres se rafraîchissent chaque seconde, pas tout le hero */
+function HeroTimer({ date }) {
+  const now = useNow()
+  const t = splitTime(new Date(date) - now)
+  return (
+    <div className="mt-4 grid grid-cols-4 gap-2 text-center">
+      {[
+        [t.j, 'jours'],
+        [t.h, 'h'],
+        [t.m, 'min'],
+        [t.s, 's'],
+      ].map(([v, l]) => (
+        <div key={l} className="rounded-xl bg-white/5 py-2">
+          <span className="display block text-3xl not-italic tabular-nums text-neon">{pad(v)}</span>
+          <span className="text-[0.65rem] uppercase tracking-widest text-white/50">{l}</span>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/* Le masque glisse (transform) pendant que le texte compense en sens inverse : aucun repeint */
+function Surface({ children }) {
+  return (
+    <span className="wl-move">
+      <span className="wl-hold">{children}</span>
+    </span>
+  )
+}
+
 function TitleLines() {
   return (
     <>
@@ -64,9 +94,8 @@ export default function Hero() {
     return () => clearInterval(id)
   }, [reduce])
 
-  const now = useNow()
+  const now = useNow(60000)
   const next = nextHomeMatch(null, now)
-  const t = next ? splitTime(new Date(next.date) - now) : null
 
   return (
     <section
@@ -77,8 +106,8 @@ export default function Hero() {
     >
       <motion.div
         className="absolute inset-0 -z-10"
-        initial={reduce ? false : { opacity: 0, scale: 1.18, filter: 'blur(14px)' }}
-        animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+        initial={reduce ? false : { opacity: 0, scale: 1.12 }}
+        animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 1.8, ease }}
       >
       <motion.div className="absolute inset-0" style={{ y: bgY, scale: bgScale }}>
@@ -128,13 +157,17 @@ export default function Hero() {
 
         <div className="waterline relative mt-6 self-start">
           <h1 id="hero-title" className="waterline-above display text-[clamp(3.4rem,min(17.5vw,16.5svh),10.5rem)]">
-            <TitleLines />
+            <Surface>
+              <TitleLines />
+            </Surface>
           </h1>
           <div
             aria-hidden="true"
             className="waterline-below submerged display pointer-events-none absolute inset-0 text-[clamp(3.4rem,min(17.5vw,16.5svh),10.5rem)]"
           >
-            <TitleLines />
+            <Surface>
+              <TitleLines />
+            </Surface>
           </div>
           <motion.div
             aria-hidden="true"
@@ -142,17 +175,9 @@ export default function Hero() {
             initial={reduce ? false : { scaleX: 0, opacity: 0 }}
             animate={{ scaleX: 1, opacity: 1 }}
             transition={{ duration: 1.4, delay: 0.95, ease }}
-          />
-          <svg width="0" height="0" className="absolute" aria-hidden="true">
-            <filter id="underwater" x="-5%" y="-5%" width="110%" height="110%">
-              <feTurbulence type="fractalNoise" baseFrequency="0.004 0.022" numOctaves="1" seed="3">
-                {!reduce && (
-                  <animate attributeName="baseFrequency" dur="9s" values="0.004 0.022;0.006 0.03;0.004 0.022" repeatCount="indefinite" />
-                )}
-              </feTurbulence>
-              <feDisplacementMap in="SourceGraphic" scale="6" />
-            </filter>
-          </svg>
+          >
+            <span className="wl-move" />
+          </motion.div>
         </div>
 
         <motion.div
@@ -192,7 +217,7 @@ export default function Hero() {
       {next && (
         <motion.a
           href="#matchs"
-          className="glass group absolute bottom-28 right-[max(1.25rem,calc((100vw-78rem)/2))] hidden w-[22rem] rounded-2xl p-5 transition hover:-translate-y-0.5 hover:border-neon/40 lg:block"
+          className="glass frost group absolute bottom-28 right-[max(1.25rem,calc((100vw-78rem)/2))] hidden w-[22rem] rounded-2xl p-5 transition hover:-translate-y-0.5 hover:border-neon/40 lg:block"
           initial={reduce ? false : { opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, delay: 1.1, ease }}
@@ -208,21 +233,11 @@ export default function Hero() {
             Harnes <span className="text-white/40">–</span> {next.opponent}
           </p>
           <p className="mt-1 text-sm text-white/65">
-            {next.comp} · {dayLabel(next.date)} · {hourLabel(next.date)}
+            {next.comp}
+            <br />
+            <span className="capitalize">{dayLabel(next.date)}</span> · <span className="whitespace-nowrap">{hourLabel(next.date)}</span>
           </p>
-          <div className="mt-4 grid grid-cols-4 gap-2 text-center">
-            {[
-              [t.j, 'jours'],
-              [t.h, 'h'],
-              [t.m, 'min'],
-              [t.s, 's'],
-            ].map(([v, l]) => (
-              <div key={l} className="rounded-xl bg-white/5 py-2">
-                <span className="display block text-3xl not-italic tabular-nums text-neon">{pad(v)}</span>
-                <span className="text-[0.65rem] uppercase tracking-widest text-white/50">{l}</span>
-              </div>
-            ))}
-          </div>
+          <HeroTimer date={next.date} />
           <p className="mt-3 flex items-center gap-1.5 text-xs text-white/55">
             <MapPin size={13} /> {CLUB.pool}
           </p>

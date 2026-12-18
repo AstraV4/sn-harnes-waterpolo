@@ -81,14 +81,34 @@ function Summary({ s }) {
   )
 }
 
-function Countdown({ match, now, summary }) {
+/* Seuls ces chiffres se rafraîchissent chaque seconde, pas toute la section */
+function TimeLeft({ date }) {
+  const now = useNow()
+  const t = splitTime(new Date(date) - now)
+  return (
+    <div className="relative mt-auto grid grid-cols-4 gap-2 pt-6" role="timer" aria-live="off">
+      {[
+        [t.j, 'jours'],
+        [t.h, 'heures'],
+        [t.m, 'min'],
+        [t.s, 'sec'],
+      ].map(([v, l]) => (
+        <div key={l} className="rounded-2xl border border-white/10 bg-abyss/50 py-3 text-center">
+          <span className="display block text-[clamp(2rem,4vw,3.25rem)] not-italic tabular-nums text-white">{pad(v)}</span>
+          <span className="text-[0.65rem] uppercase tracking-widest text-white/50">{l}</span>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function Countdown({ match, summary }) {
   if (!match)
     return (
       <div className="glass flex h-full flex-col justify-center rounded-3xl p-8">
         <p className="text-white/70">Aucun match à domicile programmé pour l’instant.</p>
       </div>
     )
-  const t = splitTime(new Date(match.date) - now)
   return (
     <div className="glass spot relative flex h-full flex-col overflow-hidden rounded-3xl p-6 md:p-8">
       <div className="caustics slow opacity-70" />
@@ -107,19 +127,7 @@ function Countdown({ match, now, summary }) {
         {dayLabel(match.date)} · {hourLabel(match.date)}
       </p>
       {summary?.j > 0 && <Summary s={summary} />}
-      <div className="relative mt-auto grid grid-cols-4 gap-2 pt-6" role="timer" aria-live="off">
-        {[
-          [t.j, 'jours'],
-          [t.h, 'heures'],
-          [t.m, 'min'],
-          [t.s, 'sec'],
-        ].map(([v, l]) => (
-          <div key={l} className="rounded-2xl border border-white/10 bg-abyss/50 py-3 text-center">
-            <span className="display block text-[clamp(2rem,4vw,3.25rem)] not-italic tabular-nums text-white">{pad(v)}</span>
-            <span className="text-[0.65rem] uppercase tracking-widest text-white/50">{l}</span>
-          </div>
-        ))}
-      </div>
+      <TimeLeft date={match.date} />
       <div className="relative mt-5 flex flex-col items-start gap-2">
         <a
           href={CLUB.mapUrl}
@@ -205,7 +213,7 @@ function Row({ m, i, showTeam }) {
 
 export default function Matches() {
   const [team, setTeam] = useState('tous')
-  const now = useNow()
+  const now = useNow(60000)
   const all = team === 'tous'
   const list = MATCHES.filter((m) => all || m.team === team).sort(byDate)
   const results = list.filter((m) => m.score).reverse().slice(0, all ? 4 : 6)
@@ -259,7 +267,7 @@ export default function Matches() {
                 exit={{ opacity: 0, scale: 0.98 }}
                 transition={{ duration: 0.35, ease }}
               >
-                <Countdown match={next} now={now} summary={summary} />
+                <Countdown match={next} summary={summary} />
               </motion.div>
             </AnimatePresence>
           </Reveal>

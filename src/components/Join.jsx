@@ -13,7 +13,7 @@ export default function Join() {
 
   return (
     <section id="rejoindre" aria-labelledby="rejoindre-title" className="relative overflow-hidden py-20 md:py-28">
-      <div className="pointer-events-none absolute -left-40 top-20 h-[30rem] w-[30rem] rounded-full bg-pool/15 blur-[120px]" />
+      <div className="pointer-events-none absolute -left-60 -top-20 h-[50rem] w-[50rem] bg-[radial-gradient(closest-side,rgb(0_168_232/0.15),transparent)]" />
       <div className="wrap relative">
         <SectionHead id="rejoindre-title" index="05" eyebrow="Infos pratiques" title="Venir au bord" accent="du bassin.">
           Les matchs à domicile des seniors se jouent à la piscine Marius-Leclercq. Pour une inscription, un essai ou les

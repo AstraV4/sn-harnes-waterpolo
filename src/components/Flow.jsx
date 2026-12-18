@@ -25,13 +25,13 @@ export function ScrollProgress() {
 
 /* Lumière d'ambiance fixe : glisse et change de teinte selon la section affichée */
 const MOODS = {
-  accueil: { x: '50%', y: '0%', c: 'rgba(0,168,232,.0)' },
-  chiffres: { x: '15%', y: '20%', c: 'rgba(0,168,232,.16)' },
-  club: { x: '85%', y: '30%', c: 'rgba(0,229,255,.12)' },
-  equipes: { x: '20%', y: '70%', c: 'rgba(0,168,232,.16)' },
-  matchs: { x: '80%', y: '15%', c: 'rgba(0,229,255,.14)' },
-  galerie: { x: '50%', y: '90%', c: 'rgba(0,120,200,.18)' },
-  rejoindre: { x: '10%', y: '40%', c: 'rgba(0,229,255,.16)' },
+  accueil: { x: '50%', y: '0%', a: 0.00 },
+  chiffres: { x: '15%', y: '20%', a: 0.89 },
+  club: { x: '85%', y: '30%', a: 0.67 },
+  equipes: { x: '20%', y: '70%', a: 0.89 },
+  matchs: { x: '80%', y: '15%', a: 0.78 },
+  galerie: { x: '50%', y: '90%', a: 1.00 },
+  rejoindre: { x: '10%', y: '40%', a: 0.89 },
 }
 
 export function Ambient() {
@@ -48,13 +48,18 @@ export function Ambient() {
     return () => io.disconnect()
   }, [])
   const m = MOODS[mood] ?? MOODS.accueil
+  // Dégradé radial (pas de flou) déplacé par transform et estompé par opacité : tout reste sur le GPU
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-20 bg-abyss">
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-20 overflow-hidden bg-abyss">
       <motion.div
-        className="absolute h-[70vmax] w-[70vmax] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[110px]"
-        animate={{ left: m.x, top: m.y, backgroundColor: m.c }}
+        className="absolute left-0 top-0 h-[120vmax] w-[120vmax] will-change-transform"
+        style={{ marginLeft: '-60vmax', marginTop: '-60vmax' }}
+        initial={false}
+        animate={{ x: m.x.replace('%', 'vw'), y: m.y.replace('%', 'vh'), opacity: m.a }}
         transition={{ duration: 1.6, ease: [0.22, 1, 0.36, 1] }}
-      />
+      >
+        <div className="h-full w-full bg-[radial-gradient(closest-side,rgb(0_190_240/0.18),rgb(0_168_232/0.07)_55%,transparent)]" />
+      </motion.div>
     </div>
   )
 }
@@ -62,7 +67,7 @@ export function Ambient() {
 /* Bandeau défilant : deux rangs en sens inverse, accélérés par la vitesse de défilement */
 const wrapX = (v) => `${((((v % 50) + 50) % 50) - 50).toFixed(3)}%`
 
-function Row({ items, base, outline }) {
+function Row({ items, base, outline, active }) {
   const reduce = useCalm()
   const noScrollFx = useNoScrollFx()
   const x = useMotionValue(0)
@@ -73,7 +78,7 @@ function Row({ items, base, outline }) {
   const tx = useTransform(x, wrapX)
 
   useAnimationFrame((_, dt) => {
-    if (reduce) return
+    if (reduce || !active.current) return
     const b = noScrollFx ? 0 : boost.get()
     if (b < 0) dir.current = -1
     else if (b > 0) dir.current = 1
@@ -107,13 +112,21 @@ function Row({ items, base, outline }) {
 }
 
 export function Marquee() {
+  // Le bandeau ne tourne que lorsqu'il est à l'écran
+  const box = useRef(null)
+  const active = useRef(false)
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => (active.current = e.isIntersecting), { rootMargin: '100px 0px' })
+    io.observe(box.current)
+    return () => io.disconnect()
+  }, [])
   return (
-    <div aria-hidden="true" className="relative overflow-hidden border-y border-white/10 bg-abyss/60 py-6 backdrop-blur-sm md:py-8">
+    <div ref={box} aria-hidden="true" className="relative overflow-hidden border-y border-white/10 bg-abyss/80 py-6 md:py-8">
       <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-abyss to-transparent md:w-40" />
       <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-abyss to-transparent md:w-40" />
-      <Row items={['SN Harnes', 'Water-polo', 'Nationale 1 · Nationale 3 · U14']} base={-2.2} />
+      <Row items={['SN Harnes', 'Water-polo', 'Nationale 1 · Nationale 3 · U14']} base={-2.2} active={active} />
       <div className="mt-2 md:mt-3">
-        <Row items={['Bassin Marius-Leclercq', 'Pas-de-Calais', 'Harnes']} base={1.8} outline />
+        <Row items={['Bassin Marius-Leclercq', 'Pas-de-Calais', 'Harnes']} base={1.8} outline active={active} />
       </div>
     </div>
   )

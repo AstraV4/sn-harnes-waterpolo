@@ -1,6 +1,9 @@
 import { useEffect } from 'react'
 
-/* Un seul écouteur pour toutes les cartes .spot : position du curseur en variables CSS */
+/*
+ * Halo des cartes .spot : un seul écouteur, qui ne met à jour que la carte survolée
+ * (une lecture de position, une écriture), une fois par image au plus.
+ */
 export default function Spotlight() {
   useEffect(() => {
     if (!window.matchMedia('(hover: hover)').matches) return
@@ -8,13 +11,11 @@ export default function Spotlight() {
     let ev = null
     const run = () => {
       raf = 0
-      const { clientX: x, clientY: y } = ev
-      for (const el of document.querySelectorAll('.spot')) {
-        const r = el.getBoundingClientRect()
-        if (r.bottom < -200 || r.top > innerHeight + 200) continue
-        el.style.setProperty('--mx', `${x - r.left}px`)
-        el.style.setProperty('--my', `${y - r.top}px`)
-      }
+      const el = ev.target instanceof Element ? ev.target.closest('.spot') : null
+      if (!el) return
+      const r = el.getBoundingClientRect()
+      el.style.setProperty('--mx', `${ev.clientX - r.left}px`)
+      el.style.setProperty('--my', `${ev.clientY - r.top}px`)
     }
     const onMove = (e) => {
       ev = e
