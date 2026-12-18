@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { animate, motion, useInView, useReducedMotion } from 'framer-motion'
+import { useCalm } from '../lib/motion'
+import { animate, motion, useInView } from 'framer-motion'
 
 /* Logo : un ballon de water-polo (coutures) posé sur une vague */
 export function Logo({ className = 'h-10 w-10' }) {
@@ -79,7 +80,7 @@ export function RippleButton({ as = 'a', variant = 'primary', className = '', ch
 
 /* Révélation au défilement : une seule fois, rien de caché si mouvement réduit */
 export function Reveal({ children, delay = 0, y = 28, className = '', as = 'div' }) {
-  const reduce = useReducedMotion()
+  const reduce = useCalm()
   const M = motion[as]
   if (reduce) return <M className={className}>{children}</M>
   return (
@@ -99,7 +100,7 @@ export function Reveal({ children, delay = 0, y = 28, className = '', as = 'div'
 export function Counter({ to, duration = 1.8 }) {
   const ref = useRef(null)
   const inView = useInView(ref, { once: true, margin: '0px 0px -10% 0px' })
-  const reduce = useReducedMotion()
+  const reduce = useCalm()
   const [val, setVal] = useState(reduce ? to : 0)
 
   useEffect(() => {

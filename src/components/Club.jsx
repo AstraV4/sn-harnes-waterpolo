@@ -1,10 +1,8 @@
 import { motion } from 'framer-motion'
 import { ArrowUpRight, Check } from 'lucide-react'
 import { TEAMS, VALUES } from '../data'
-import Scene from './Scenes'
 import { Reveal, SectionHead } from './ui'
 
-const TEAM_SCENE = { ecole: 'ball', jeunes: 'goal', seniors: 'shot' }
 
 export function Club() {
   return (
@@ -14,7 +12,8 @@ export function Club() {
         <div>
           <SectionHead id="club-title" index="01" eyebrow="Le Club" title="Un bassin," accent="une ville.">
             À Harnes, le water-polo se joue au bassin Marius-Leclercq, en plein centre-ville. On y forme des enfants
-            qui n’avaient jamais touché un ballon, et une équipe féminine engagée en Nationale 1 cette saison.
+            qui n’avaient jamais touché un ballon, et nos deux équipes seniors, masculine et féminine, défendent les
+            couleurs de la ville en championnat.
           </SectionHead>
           <Reveal delay={0.15}>
             <p className="display mt-12 text-[clamp(2rem,4.2vw,3.4rem)] leading-[0.95] text-white/90">
@@ -46,10 +45,10 @@ export function Teams() {
     <section id="equipes" aria-labelledby="equipes-title" className="relative py-20 md:py-28">
       <div className="wrap">
         <SectionHead id="equipes-title" index="02" eyebrow="Les équipes" title="Une ligne d’eau" accent="pour chacun.">
-          Trois parcours, un même maillot. On commence là où on en est, on change de groupe quand on est prêt.
+          Garçons et filles, hommes et femmes : quatre groupes, un même maillot. On commence là où on en est, on change de groupe quand on est prêt.
         </SectionHead>
 
-        <div className="mt-14 grid gap-4 md:grid-cols-3">
+        <div className="mt-14 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           {TEAMS.map((t, i) => (
             <Reveal key={t.id} delay={i * 0.1} className="h-full">
               <motion.a
@@ -63,13 +62,19 @@ export function Teams() {
                     variants={{ hover: { scale: 1.04 } }}
                     transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
                   >
-                    <Scene name={TEAM_SCENE[t.visual]} />
+                    <img
+                      src={t.photo}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover saturate-[.85]"
+                    />
                   </motion.div>
                   <div className="absolute inset-0 bg-gradient-to-t from-[#06182b] via-transparent to-transparent" />
-                  <span className="glass absolute left-4 top-4 rounded-full px-3 py-1.5 text-xs font-semibold">{t.tag}</span>
+                  <span className="absolute left-4 top-4 rounded-full border border-white/15 bg-abyss/75 px-3 py-1.5 text-xs font-semibold backdrop-blur-md">{t.tag}</span>
                 </div>
                 <div className="flex flex-1 flex-col p-6 md:p-7">
-                  <h3 className="display text-4xl">{t.title}</h3>
+                  <h3 className="display text-[2.15rem]">{t.title}</h3>
                   <p className="mt-3 leading-relaxed text-white/70">{t.text}</p>
                   <ul className="mt-5 space-y-2 text-sm text-white/80">
                     {t.points.map((p) => (

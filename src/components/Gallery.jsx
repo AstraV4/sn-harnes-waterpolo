@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { useCalm } from '../lib/motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { ChevronLeft, ChevronRight, Expand, X } from 'lucide-react'
 import { GALLERY } from '../data'
 import Scene from './Scenes'
@@ -18,7 +19,7 @@ function Visual({ g, eager }) {
 }
 
 function Lightbox({ index, dir, onClose, onNav }) {
-  const reduce = useReducedMotion()
+  const reduce = useCalm()
   const closeRef = useRef(null)
   const g = GALLERY[index]
 

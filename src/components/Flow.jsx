@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
+import { useCalm, useNoScrollFx } from '../lib/motion'
 import {
   motion,
   useAnimationFrame,
   useMotionValue,
-  useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
@@ -63,7 +63,8 @@ export function Ambient() {
 const wrapX = (v) => `${((((v % 50) + 50) % 50) - 50).toFixed(3)}%`
 
 function Row({ items, base, outline }) {
-  const reduce = useReducedMotion()
+  const reduce = useCalm()
+  const noScrollFx = useNoScrollFx()
   const x = useMotionValue(0)
   const { scrollY } = useScroll()
   const vel = useSpring(useVelocity(scrollY), { damping: 50, stiffness: 400 })
@@ -73,7 +74,7 @@ function Row({ items, base, outline }) {
 
   useAnimationFrame((_, dt) => {
     if (reduce) return
-    const b = boost.get()
+    const b = noScrollFx ? 0 : boost.get()
     if (b < 0) dir.current = -1
     else if (b > 0) dir.current = 1
     x.set(x.get() + base * dir.current * (1 + Math.abs(b)) * (dt / 1000))
@@ -110,7 +111,7 @@ export function Marquee() {
     <div aria-hidden="true" className="relative overflow-hidden border-y border-white/10 bg-abyss/60 py-6 backdrop-blur-sm md:py-8">
       <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-abyss to-transparent md:w-40" />
       <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-abyss to-transparent md:w-40" />
-      <Row items={['SN Harnes', 'Water-polo', 'Nationale 1 féminine']} base={-2.2} />
+      <Row items={['SN Harnes', 'Water-polo', 'Hommes · Femmes · Jeunes']} base={-2.2} />
       <div className="mt-2 md:mt-3">
         <Row items={['Bassin Marius-Leclercq', 'École de water-polo', 'Harnes']} base={1.8} outline />
       </div>

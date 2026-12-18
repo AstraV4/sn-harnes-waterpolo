@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { AnimatePresence, animate, motion, useReducedMotion } from 'framer-motion'
+import { useCalm } from '../lib/motion'
+import { AnimatePresence, animate, motion } from 'framer-motion'
 import { CalendarPlus, Home, MapPin, Plane, Timer } from 'lucide-react'
 import { CLUB, DEMO_DATA, MATCHES, TEAMS_FILTER } from '../data'
 import { byDate, dayLabel, downloadIcs, hourLabel, nextHomeMatch, pad, seasonSummary, shortLabel, splitTime, useNow } from '../lib/matches'
@@ -13,8 +14,10 @@ function outcome([a, b]) {
   return { label: 'N', cls: 'bg-pool/25 text-pool', word: 'Match nul' }
 }
 
+const TEAM_LONG = Object.fromEntries(TEAMS_FILTER.map((t) => [t.id, t.long]))
+
 function Num({ to, delay = 0 }) {
-  const reduce = useReducedMotion()
+  const reduce = useCalm()
   const [v, setV] = useState(reduce ? to : 0)
   useEffect(() => {
     if (reduce) return setV(to)
@@ -93,7 +96,9 @@ function Countdown({ match, now, summary }) {
       <p className="relative flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-neon">
         <Timer size={15} /> Prochain match à domicile
       </p>
-      <p className="relative mt-5 text-sm text-white/60">{match.comp}</p>
+      <p className="relative mt-5 text-sm text-white/60">
+        {TEAM_LONG[match.team]} · {match.comp}
+      </p>
       <p className="display relative mt-1 text-[clamp(2.5rem,5vw,4rem)]">
         Harnes <span className="text-white/35">vs</span>
         <br />
@@ -102,7 +107,7 @@ function Countdown({ match, now, summary }) {
       <p className="relative mt-3 text-white/75">
         {dayLabel(match.date)} · {hourLabel(match.date)}
       </p>
-      {summary.j > 0 && <Summary s={summary} />}
+      {summary?.j > 0 && <Summary s={summary} />}
       <div className="relative mt-auto grid grid-cols-4 gap-2 pt-6" role="timer" aria-live="off">
         {[
           [t.j, 'jours'],
@@ -133,7 +138,7 @@ function Countdown({ match, now, summary }) {
   )
 }
 
-function Row({ m, i }) {
+function Row({ m, i, showTeam }) {
   const played = Boolean(m.score)
   const o = played && outcome(m.score)
   return (
@@ -155,6 +160,7 @@ function Row({ m, i }) {
         </span>
         <span className="mt-0.5 flex items-center gap-1.5 text-xs text-white/50">
           {m.home ? <Home size={12} /> : <Plane size={12} />}
+          {showTeam && `${TEAM_LONG[m.team]} · `}
           {m.home ? 'Domicile' : 'Extérieur'}
           <span className="hidden sm:inline">· {m.comp}</span>
         </span>
@@ -193,20 +199,21 @@ function Row({ m, i }) {
 }
 
 export default function Matches() {
-  const [team, setTeam] = useState('feminines')
+  const [team, setTeam] = useState('tous')
   const now = useNow()
-  const list = MATCHES.filter((m) => m.team === team).sort(byDate)
-  const results = list.filter((m) => m.score).reverse()
-  const upcoming = list.filter((m) => !m.score)
-  const next = nextHomeMatch(team, now)
-  const summary = seasonSummary(list)
+  const all = team === 'tous'
+  const list = MATCHES.filter((m) => all || m.team === team).sort(byDate)
+  const results = list.filter((m) => m.score).reverse().slice(0, all ? 4 : undefined)
+  const upcoming = list.filter((m) => !m.score).slice(0, all ? 4 : undefined)
+  const next = nextHomeMatch(all ? null : team, now)
+  const summary = all ? null : seasonSummary(list)
 
   return (
     <section id="matchs" aria-labelledby="matchs-title" className="relative py-20 md:py-28">
       <div className="wrap">
         <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
           <SectionHead index="03" eyebrow="Calendrier & résultats" id="matchs-title" title="Saison" accent="2026-27">
-            Les derniers scores et les prochaines rencontres, équipe par équipe. Les matchs à domicile se jouent au
+            Les derniers scores et les prochaines rencontres de toutes nos équipes, hommes, femmes et jeunes. Les matchs à domicile se jouent au
             bassin Marius-Leclercq, entrée libre.
           </SectionHead>
           <Reveal>
@@ -259,7 +266,7 @@ export default function Matches() {
                 <ul className="mt-3 space-y-2">
                   <AnimatePresence mode="popLayout">
                     {results.map((m, i) => (
-                      <Row key={m.date + m.opponent} m={m} i={i} />
+                      <Row key={m.date + m.opponent} m={m} i={i} showTeam={all} />
                     ))}
                   </AnimatePresence>
                 </ul>
@@ -269,7 +276,7 @@ export default function Matches() {
                 <ul className="mt-3 space-y-2">
                   <AnimatePresence mode="popLayout">
                     {upcoming.map((m, i) => (
-                      <Row key={m.date + m.opponent} m={m} i={i} />
+                      <Row key={m.date + m.opponent} m={m} i={i} showTeam={all} />
                     ))}
                   </AnimatePresence>
                 </ul>

@@ -1,10 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
-import { ArrowDown, CalendarDays, MapPin } from 'lucide-react'
+import { useCalm, useNoScrollFx } from '../lib/motion'
+import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion'
+import { CalendarDays, MapPin } from 'lucide-react'
 import WaterShader from './WaterShader'
 import { RippleButton, Waves } from './ui'
 import { CLUB, TEAMS_FILTER } from '../data'
 import { dayLabel, hourLabel, nextHomeMatch, pad, splitTime, useNow } from '../lib/matches'
+
+const HERO_IMG = 'photos/hero.webp'
+const HERO_FOCUS = [0.78, 0.55]
 
 const WORDS = ['nager.', 'défendre.', 'tirer.', 'gagner.']
 const ease = [0.22, 1, 0.36, 1]
@@ -17,7 +21,7 @@ const BUBBLES = Array.from({ length: 14 }, (_, i) => ({
 }))
 
 function Line({ children, delay, className = '' }) {
-  const reduce = useReducedMotion()
+  const reduce = useCalm()
   return (
     <span className="block overflow-hidden pb-[0.06em]">
       <motion.span
@@ -46,11 +50,12 @@ function TitleLines() {
 
 export default function Hero() {
   const ref = useRef(null)
-  const reduce = useReducedMotion()
+  const reduce = useCalm()
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
-  const bgY = useTransform(scrollYProgress, [0, 1], ['0%', reduce ? '0%' : '22%'])
-  const bgScale = useTransform(scrollYProgress, [0, 1], [1, reduce ? 1 : 1.12])
-  const fade = useTransform(scrollYProgress, [0, 0.7], [1, reduce ? 1 : 0])
+  const noScrollFx = useNoScrollFx()
+  const bgY = useTransform(scrollYProgress, [0, 1], ['0%', noScrollFx ? '0%' : '22%'])
+  const bgScale = useTransform(scrollYProgress, [0, 1], [1, noScrollFx ? 1 : 1.12])
+  const fade = useTransform(scrollYProgress, [0, 0.7], [1, noScrollFx ? 1 : 0])
 
   const [w, setW] = useState(0)
   useEffect(() => {
@@ -62,7 +67,7 @@ export default function Hero() {
   const now = useNow()
   const next = nextHomeMatch(null, now)
   const t = next ? splitTime(new Date(next.date) - now) : null
-  const teamLabel = next && TEAMS_FILTER.find((x) => x.id === next.team)?.label
+  const teamLabel = next && TEAMS_FILTER.find((x) => x.id === next.team)?.long
 
   return (
     <section
@@ -78,11 +83,17 @@ export default function Hero() {
         transition={{ duration: 1.8, ease }}
       >
       <motion.div className="absolute inset-0" style={{ y: bgY, scale: bgScale }}>
-        <div className="absolute inset-0 bg-[radial-gradient(120%_80%_at_50%_0%,#00345a_0%,#020B18_65%)]" />
-        <div className="caustics" />
-        <div className="caustics slow" />
-        <WaterShader />
-        <div className="absolute inset-0 bg-gradient-to-b from-abyss/10 via-transparent to-abyss" />
+        {/* Photo d'illustration (Wikimedia Commons, voir PHOTO_CREDITS) : à remplacer par une photo du club. */}
+        <img
+          src={HERO_IMG}
+          alt=""
+          fetchPriority="high"
+          decoding="async"
+          className="absolute inset-0 h-full w-full object-cover object-[78%_55%] brightness-[.62] saturate-[.8]"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-abyss/80 via-abyss/30 to-transparent" />
+        <WaterShader key={String(reduce)} calm={reduce} image={HERO_IMG} focus={HERO_FOCUS} />
+        <div className="absolute inset-0 bg-gradient-to-b from-abyss/30 via-transparent to-abyss" />
       </motion.div>
       </motion.div>
       {!reduce && (
@@ -152,7 +163,7 @@ export default function Hero() {
           transition={{ duration: 0.9, delay: 0.8, ease }}
         >
           <p className="text-lg leading-relaxed text-white/75 md:text-xl">
-            De l’école de water-polo à la Nationale 1 féminine, un seul club pour apprendre à{' '}
+            Garçons et filles, hommes et femmes : de l’école de water-polo aux championnats seniors, un seul club pour apprendre à{' '}
             <span className="relative inline-flex h-[1.4em] overflow-hidden align-bottom font-semibold text-neon">
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.span
@@ -219,13 +230,6 @@ export default function Hero() {
         </motion.a>
       )}
 
-      <a
-        href="#chiffres"
-        aria-label="Descendre vers les chiffres du club"
-        className="absolute bottom-20 left-1/2 hidden h-12 w-12 -translate-x-1/2 items-center justify-center rounded-full text-white/60 transition hover:text-neon md:flex lg:left-[max(2rem,calc((100vw-78rem)/2))] lg:translate-x-0"
-      >
-        <ArrowDown className="animate-bounce" size={22} />
-      </a>
 
       <Waves />
     </section>

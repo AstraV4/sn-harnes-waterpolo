@@ -2,13 +2,21 @@ import { useEffect, useRef } from 'react'
 
 const VERT = `attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`
 
-// Caustiques par déformation de domaine + rayons de lumière venant de la surface.
+/*
+ * Fond du hero : la photo, vue à travers l'eau.
+ * Les ondes du curseur et une houle légère déforment la photo ; des caustiques
+ * (taches de lumière) passent par-dessus. Sans photo, le fond reste un dégradé abyssal.
+ */
 const FRAG = `
 precision mediump float;
 uniform vec2 r;
 uniform float t;
 uniform vec2 m;
 uniform vec4 rp[8];   // ondes : x, y, instant de départ, force
+uniform sampler2D img;
+uniform vec2 isz;     // taille de la photo
+uniform float hasImg;
+uniform vec2 focus;   // point de la photo à garder visible (0..1)
 
 float caustic(vec2 p, float time){
   for(int i=0;i<4;i++){
@@ -19,13 +27,21 @@ float caustic(vec2 p, float time){
   return pow(1.-c,7.);
 }
 
+vec2 cover(vec2 uv){
+  float ra=r.x/r.y, ia=isz.x/isz.y;
+  vec2 s=ra>ia ? vec2(1.,ia/ra) : vec2(ra/ia,1.);
+  vec2 off=(1.-s)*focus;
+  return uv*s+off;
+}
+
 void main(){
   vec2 uv=gl_FragCoord.xy/r;
   vec2 q=(gl_FragCoord.xy-.5*r)/r.y;
-  q+= (m-.5)*.06;
+  q+=(m-.5)*.04;
 
   // ondes du curseur : un front circulaire qui s'élargit et s'amortit
   float glow=0.;
+  vec2 dq=vec2(0.);
   for(int i=0;i<8;i++){
     vec4 w=rp[i];
     float age=t-w.z;
@@ -35,36 +51,50 @@ void main(){
     float front=age*.42;
     float env=exp(-pow((d-front)*10.,2.))*exp(-age*1.25)*w.w;
     float wave=sin((d-front)*60.)*env;
-    q+=normalize(dv+1e-5)*wave*.018;
+    dq+=normalize(dv+1e-5)*wave*.012;
     glow+=max(wave,0.);
   }
+  q+=dq;
 
-  float depth=1.-uv.y;                       // 0 en haut (surface), 1 au fond
   vec3 abyss=vec3(.008,.043,.094);
-  vec3 deep=vec3(.0,.20,.34);
-  vec3 col=mix(deep,abyss,smoothstep(.0,.95,depth));
+  vec3 col;
+  if(hasImg>.5){
+    // houle légère + ondes, puis lecture de la photo
+    vec2 swell=vec2(sin(uv.y*16.+t*1.1),cos(uv.x*12.+t*.9))*.0022;
+    vec2 tuv=cover(clamp(uv+swell+dq*vec2(r.y/r.x,1.),.001,.999));
+    vec3 ph=texture2D(img,tuv).rgb;
+    // étalonnage : moins de saturation, vers le bleu profond
+    float l=dot(ph,vec3(.299,.587,.114));
+    ph=mix(vec3(l),ph,.78);
+    ph*=vec3(.78,.93,1.05);
+    col=ph*.72;
+    // lisibilité du texte : plus sombre à gauche et en bas
+    float wide=step(1.05,r.x/r.y);
+    col*=mix(1.,mix(.38,1.,smoothstep(.05,.72,uv.x)),wide);
+    col*=mix(.55,1.,wide);
+    col=mix(col,abyss,smoothstep(.42,0.,uv.y)*.95);
+    col=mix(col,abyss,smoothstep(.75,1.,uv.y)*.55);
+  } else {
+    float depth=1.-uv.y;
+    col=mix(vec3(.0,.20,.34),abyss,smoothstep(.0,.95,depth));
+  }
 
   float c=caustic(q*2.6+vec2(0.,t*.05),t)*.8+caustic(q*4.1-vec2(t*.03,0.),t*1.2)*.45;
-  col+=vec3(0.,.9,1.)*c*(1.-depth*.75)*.55;
+  col+=vec3(0.,.9,1.)*c*mix(.32,.14,hasImg)*(.4+.6*uv.y);
+  col+=vec3(.55,.97,1.)*glow*.5;
 
-  float rays=0.;
-  rays+=pow(max(sin(q.x*7.+q.y*2.2+t*.25),0.),18.);
-  rays+=pow(max(sin(q.x*11.-q.y*1.6-t*.18+1.3),0.),24.)*.7;
-  col+=vec3(.0,.66,.91)*rays*smoothstep(1.,.1,depth)*.22;
-  col+=vec3(.55,.97,1.)*glow*.6;
-
-  float vig=smoothstep(1.25,.35,length(q*vec2(.8,1.)));
-  col*=mix(.55,1.,vig);
+  float vig=smoothstep(1.35,.35,length(q*vec2(.75,1.)));
+  col*=mix(.6,1.,vig);
   gl_FragColor=vec4(col,1.);
 }`
 
-export default function WaterShader({ className = '' }) {
+export default function WaterShader({ className = '', calm = false, image, focus = [0.5, 0.5] }) {
   const ref = useRef(null)
 
   useEffect(() => {
     const canvas = ref.current
     const gl = canvas?.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' })
-    if (!gl) return // le fond CSS (caustiques) reste visible
+    if (!gl) return // la photo en <img> reste visible
 
     const sh = (type, src) => {
       const s = gl.createShader(type)
@@ -86,10 +116,17 @@ export default function WaterShader({ className = '' }) {
     gl.enableVertexAttribArray(loc)
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
 
-    const uR = gl.getUniformLocation(prog, 'r')
-    const uT = gl.getUniformLocation(prog, 't')
-    const uM = gl.getUniformLocation(prog, 'm')
-    const uRp = gl.getUniformLocation(prog, 'rp')
+    const u = (n) => gl.getUniformLocation(prog, n)
+    const uR = u('r')
+    const uT = u('t')
+    const uM = u('m')
+    const uRp = u('rp')
+    gl.uniform1f(u('hasImg'), 0)
+    gl.uniform2f(u('isz'), 16, 9)
+    gl.uniform2f(u('focus'), focus[0], focus[1])
+    gl.uniform1i(u('img'), 0)
+
+    const reduce = calm
     const start = performance.now()
     const mouse = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 }
     const ripples = new Float32Array(32)
@@ -109,15 +146,40 @@ export default function WaterShader({ className = '' }) {
       slot = (slot + 1) % 8
     }
 
+    let ready = !image
+    const show = () => {
+      ready = true
+      canvas.style.opacity = '1'
+    }
+
+    if (image) {
+      const im = new Image()
+      im.decoding = 'async'
+      im.onload = () => {
+        const tex = gl.createTexture()
+        gl.activeTexture(gl.TEXTURE0)
+        gl.bindTexture(gl.TEXTURE_2D, tex)
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im)
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+        gl.uniform2f(u('isz'), im.naturalWidth, im.naturalHeight)
+        gl.uniform1f(u('hasImg'), 1)
+        draw(performance.now())
+        show()
+      }
+      im.src = image
+    }
+
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5) * 0.75
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
       canvas.width = Math.max(1, Math.floor(canvas.clientWidth * dpr))
       canvas.height = Math.max(1, Math.floor(canvas.clientHeight * dpr))
       gl.viewport(0, 0, canvas.width, canvas.height)
+      if (reduce && ready) draw(performance.now())
     }
-    resize()
-    const ro = new ResizeObserver(resize)
-    ro.observe(canvas)
 
     const onMove = (e) => {
       mouse.tx = e.clientX / window.innerWidth
@@ -128,36 +190,40 @@ export default function WaterShader({ className = '' }) {
     window.addEventListener('pointermove', onMove, { passive: true })
     window.addEventListener('pointerdown', onDown, { passive: true })
 
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     let visible = true
-    const io = new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting
-      if (visible && !reduce) loop()
-    })
-    io.observe(canvas)
-
     let raf = 0
-    const draw = (now) => {
+    function draw(n) {
       mouse.x += (mouse.tx - mouse.x) * 0.04
       mouse.y += (mouse.ty - mouse.y) * 0.04
       gl.uniform2f(uR, canvas.width, canvas.height)
-      gl.uniform1f(uT, reduce ? 12 : (now - start) / 1000)
+      gl.uniform1f(uT, reduce ? 12 : (n - start) / 1000)
       gl.uniform2f(uM, mouse.x, mouse.y)
       gl.uniform4fv(uRp, ripples)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
     }
     function loop() {
       cancelAnimationFrame(raf)
-      const tick = (now) => {
+      const tick = (n) => {
         if (!visible) return
-        draw(now)
+        if (ready) draw(n)
         raf = requestAnimationFrame(tick)
       }
       raf = requestAnimationFrame(tick)
     }
-    canvas.style.opacity = '1'
-    if (reduce) draw(performance.now())
-    else loop()
+
+    resize()
+    const ro = new ResizeObserver(resize)
+    ro.observe(canvas)
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting
+      if (visible && !reduce) loop()
+    })
+    io.observe(canvas)
+
+    if (!image) show()
+    if (reduce) {
+      if (ready) draw(performance.now())
+    } else loop()
 
     return () => {
       cancelAnimationFrame(raf)
@@ -167,7 +233,7 @@ export default function WaterShader({ className = '' }) {
       window.removeEventListener('pointerdown', onDown)
       gl.getExtension('WEBGL_lose_context')?.loseContext()
     }
-  }, [])
+  }, [calm, image, focus])
 
   return (
     <canvas

@@ -1,16 +1,18 @@
 import { ArrowUpRight, Mail, MapPin } from 'lucide-react'
-import { CLUB, NAV } from '../data'
+import { CLUB, NAV, PHOTO_CREDITS } from '../data'
+import { setCalm, useCalm } from '../lib/motion'
 import { Waves, Wordmark } from './ui'
 
 export default function Footer() {
+  const calm = useCalm()
   return (
     <footer className="relative mt-10 overflow-hidden border-t border-white/10 bg-[#010712] pt-20">
       <div className="wrap grid gap-12 pb-14 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
           <Wordmark />
           <p className="mt-5 max-w-xs leading-relaxed text-white/60">
-            Club de water-polo de Harnes, affilié à la Fédération française de natation. De l’école de water-polo à la
-            Nationale 1 féminine.
+            Club de water-polo de Harnes, affilié à la Fédération française de natation. De l’école de water-polo
+            aux équipes seniors masculine et féminine.
           </p>
         </div>
         <nav aria-label="Liens rapides">
@@ -63,16 +65,40 @@ export default function Footer() {
       <div className="relative">
         <p
           aria-hidden="true"
-          className="display select-none text-center text-[clamp(5rem,22vw,20rem)] leading-[0.8] text-transparent [-webkit-text-stroke:1px_rgba(0,229,255,.25)]"
+          className="display pointer-events-none select-none text-center text-[clamp(5rem,22vw,20rem)] leading-[0.8] text-transparent [-webkit-text-stroke:1px_rgba(0,229,255,.25)]"
         >
           SN Harnes
         </p>
         <Waves color="#010712" className="opacity-80" />
       </div>
 
-      <div className="wrap flex flex-col gap-2 border-t border-white/10 py-6 text-xs text-white/45 sm:flex-row sm:justify-between">
+      <div className="wrap flex flex-col gap-4 border-t border-white/10 py-6 text-xs text-white/45 lg:flex-row lg:items-center lg:justify-between">
         <p>© {new Date().getFullYear()} {CLUB.name}. Tous droits réservés.</p>
-        <p>Mentions légales · Politique de confidentialité</p>
+        <p className="max-w-2xl leading-relaxed">
+          Photos d’illustration :{' '}
+          {PHOTO_CREDITS.map((c, i) => (
+            <span key={c.author}>
+              <a href={c.source} target="_blank" rel="noreferrer" className="underline decoration-white/20 underline-offset-2 hover:text-neon">
+                {c.author}
+              </a>{' '}
+              (
+              <a href={c.licenseUrl} target="_blank" rel="noreferrer" className="underline decoration-white/20 underline-offset-2 hover:text-neon">
+                {c.license}
+              </a>
+              ){i < PHOTO_CREDITS.length - 1 ? ', ' : ''}
+            </span>
+          ))}
+          , via Wikimedia Commons, recadrées.
+        </p>
+        <button
+          type="button"
+          onClick={() => setCalm(!calm)}
+          aria-pressed={calm}
+          className="inline-flex min-h-11 items-center gap-2 self-start rounded-full border border-white/15 px-4 text-white/70 transition hover:border-neon/50 hover:text-neon lg:self-auto"
+        >
+          <span className={`h-2 w-2 rounded-full ${calm ? 'bg-white/40' : 'bg-neon'}`} aria-hidden="true" />
+          Animations : {calm ? 'réduites' : 'activées'}
+        </button>
       </div>
     </footer>
   )

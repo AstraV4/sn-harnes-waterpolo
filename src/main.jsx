@@ -6,6 +6,9 @@ import '@fontsource/barlow-condensed/800.css'
 import '@fontsource/barlow-condensed/800-italic.css'
 import './index.css'
 import App from './App.jsx'
+import { applyCalmClass } from './lib/motion'
+
+applyCalmClass()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
