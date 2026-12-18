@@ -157,10 +157,10 @@ function Row({ m, i, showTeam }) {
         <span className="block font-semibold leading-snug">
           {m.home ? `Harnes – ${m.opponent}` : `${m.opponent} – Harnes`}
         </span>
-        <span className="mt-0.5 flex items-center gap-1.5 text-xs text-white/50">
+        <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-white/50">
           {m.home ? <Home size={12} /> : <Plane size={12} />}
           {m.home ? 'Domicile' : 'Extérieur'}
-          <span className={showTeam ? '' : 'hidden sm:inline'}>· {m.comp}</span>
+          <span className={`whitespace-nowrap ${showTeam ? '' : 'hidden sm:inline'}`}>· {m.comp}</span>
         </span>
       </span>
       {played ? (

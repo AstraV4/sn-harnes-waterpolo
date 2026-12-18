@@ -13,7 +13,7 @@
  * Mettre à jour MATCHES après chaque journée (score: [Harnes, adversaire]).
  */
 
-export const MOCKUP = true // affiche la mention « maquette » en bas à gauche
+export const MOCKUP = false // true : affiche la mention « maquette » en bas à gauche
 export const DATA_UPDATED = '18 décembre 2026'
 
 export const CLUB = {
