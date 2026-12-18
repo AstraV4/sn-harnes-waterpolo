@@ -34,8 +34,13 @@ galerie, liens. Le bilan de saison et la forme récente se calculent seuls à pa
 
 Le club n'a pas d'équipe engagée en Nationale 1 féminine 2026-2027 (6 clubs, extraNat).
 
-**Après chaque journée :** ajouter le score dans `MATCHES` (`score: [Harnes, adversaire]`,
-`tab: [Harnes, adversaire]` en cas de tirs au but) et mettre à jour `DATA_UPDATED`.
+**Scores automatiques :** deux fois par jour, GitHub Actions lance `npm run scores`
+(`scripts/update-scores.mjs`). Le script lit le calendrier FFN du club et la feuille de match
+de chaque rencontre jouée, écrit `src/data/matches.json`, l'enregistre puis republie le site.
+Lancer à la main : onglet Actions → « Publier sur GitHub Pages » → Run workflow.
+En local : `npm run scores` (nécessite `pdftotext`, paquet poppler-utils).
+Si la FFN change le format de ses pages, le script garde les dernières données et l'indique
+dans le journal de l'action ; il faudra alors adapter le script.
 
 **À fournir par le club :** e-mail de contact, réseaux sociaux, horaires d'entraînement,
 conditions d'inscription et photos du club (celles de `public/photos/` montrent d'autres

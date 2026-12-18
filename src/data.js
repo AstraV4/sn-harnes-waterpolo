@@ -10,11 +10,11 @@
  *
  * À COMPLÉTER PAR LE CLUB : e-mail, réseaux sociaux, horaires d'entraînement, conditions
  * d'inscription, photos (public/photos montre d'autres clubs, à titre d'illustration).
- * Mettre à jour MATCHES après chaque journée (score: [Harnes, adversaire]).
  */
 
+import season from './data/matches.json'
+
 export const MOCKUP = false // true : affiche la mention « maquette » en bas à gauche
-export const DATA_UPDATED = '18 décembre 2026'
 
 export const CLUB = {
   short: 'SN Harnes',
@@ -40,7 +40,7 @@ export const NAV = [
 export const STATS = [
   { text: 'N1', label: 'Nationale 1 masculine', note: '2e division nationale' },
   { value: 3, label: 'équipes en championnat', note: 'N1, N3 et U14 en entente' },
-  { value: 38, label: 'matchs officiels', note: 'saison 2026-2027' },
+  { value: season.matches.length, label: 'matchs officiels', note: 'saison 2026-2027' },
   { value: 10, label: 'clubs en Nationale 1', note: 'de Marseille à Granville' },
 ]
 
@@ -52,55 +52,13 @@ export const TEAMS_FILTER = [
 ]
 
 /*
- * date ISO avec fuseau ; home: true = à domicile ; score: [Harnes, adversaire] si joué ;
- * tab: [Harnes, adversaire] = tirs au but ; venueTbc: lieu à confirmer (entente U14).
+ * Rencontres : générées par scripts/update-scores.mjs depuis le calendrier et les feuilles de match FFN
+ * (src/data/matches.json, mis à jour chaque jour par GitHub Actions). Ne pas modifier à la main.
+ * Champs : date ISO ; home ; score / tab = [Harnes, adversaire] ; venueTbc = lieu à confirmer (entente).
  */
-const N1 = 'Nationale 1 M'
-const N3 = 'N3 Hauts-de-France'
-const U14 = 'U14 Hauts-de-France'
-export const MATCHES = [
-  // Nationale 1 masculine — phase régulière
-  { team: 'n1', comp: N1, date: '2026-09-26T20:00:00+02:00', home: true, opponent: 'Mulhouse', score: [15, 14] },
-  { team: 'n1', comp: N1, date: '2026-10-10T19:30:00+02:00', home: false, opponent: 'Choisy-le-Roi', score: [10, 15] },
-  { team: 'n1', comp: N1, date: '2026-10-16T21:00:00+02:00', home: true, opponent: 'Tourcoing', score: [12, 21] },
-  { team: 'n1', comp: N1, date: '2026-11-07T19:00:00+01:00', home: false, opponent: 'Givors', score: [10, 13] },
-  { team: 'n1', comp: N1, date: '2026-11-14T20:00:00+01:00', home: true, opponent: 'Canards Rochelais', score: [10, 10], tab: [3, 4] },
-  { team: 'n1', comp: N1, date: '2026-11-28T20:00:00+01:00', home: false, opponent: 'Granville', score: [12, 17] },
-  { team: 'n1', comp: N1, date: '2026-12-05T20:00:00+01:00', home: true, opponent: 'Livry-Gargan', score: [13, 14] },
-  { team: 'n1', comp: N1, date: '2026-12-11T21:00:00+01:00', home: true, opponent: 'INSEP', score: [18, 11] },
-  { team: 'n1', comp: N1, date: '2026-12-12T18:00:00+01:00', home: false, opponent: 'CN Marseille', score: [8, 21] },
-  { team: 'n1', comp: N1, date: '2027-01-16T20:30:00+01:00', home: false, opponent: 'Mulhouse' },
-  { team: 'n1', comp: N1, date: '2027-01-23T20:00:00+01:00', home: true, opponent: 'Choisy-le-Roi' },
-  { team: 'n1', comp: N1, date: '2027-02-06T19:30:00+01:00', home: false, opponent: 'Tourcoing' },
-  { team: 'n1', comp: N1, date: '2027-02-13T18:00:00+01:00', home: false, opponent: 'INSEP' },
-  { team: 'n1', comp: N1, date: '2027-02-20T20:00:00+01:00', home: true, opponent: 'Givors' },
-  { team: 'n1', comp: N1, date: '2027-03-06T20:00:00+01:00', home: false, opponent: 'Canards Rochelais' },
-  { team: 'n1', comp: N1, date: '2027-03-20T20:00:00+01:00', home: true, opponent: 'Granville' },
-  { team: 'n1', comp: N1, date: '2027-04-03T20:00:00+02:00', home: false, opponent: 'Livry-Gargan' },
-  { team: 'n1', comp: N1, date: '2027-04-10T20:00:00+02:00', home: true, opponent: 'CN Marseille' },
-  // Nationale 3 Hauts-de-France — poule B
-  { team: 'n3', comp: N3, date: '2026-11-15T13:30:00+01:00', home: true, opponent: 'Valenciennes', score: [7, 24] },
-  { team: 'n3', comp: N3, date: '2026-11-29T13:00:00+01:00', home: true, opponent: 'Grande-Synthe', score: [35, 13] },
-  { team: 'n3', comp: N3, date: '2026-12-12T20:30:00+01:00', home: false, opponent: 'Valenciennes', score: [8, 26] },
-  { team: 'n3', comp: N3, date: '2026-12-18T21:15:00+01:00', home: false, opponent: 'Saint-Quentin' },
-  { team: 'n3', comp: N3, date: '2027-01-08T21:00:00+01:00', home: true, opponent: 'Douaisis' },
-  { team: 'n3', comp: N3, date: '2027-01-17T13:00:00+01:00', home: false, opponent: 'Douaisis' },
-  { team: 'n3', comp: N3, date: '2027-01-29T21:00:00+01:00', home: true, opponent: 'Saint-Quentin' },
-  { team: 'n3', comp: N3, date: '2027-02-13T20:00:00+01:00', home: false, opponent: 'Grande-Synthe' },
-  // U14 Hauts-de-France — entente SN Harnes / Lille UC / CN Roye
-  { team: 'u14', comp: U14, date: '2026-11-15T15:00:00+01:00', home: true, opponent: 'Valenciennes', score: [9, 28] },
-  { team: 'u14', comp: U14, date: '2026-12-12T18:45:00+01:00', home: false, opponent: 'Valenciennes', score: [2, 25] },
-  { team: 'u14', comp: U14, date: '2027-01-16T12:45:00+01:00', home: false, opponent: 'Tourcoing' },
-  { team: 'u14', comp: U14, date: '2027-01-17T15:00:00+01:00', home: true, venueTbc: true, opponent: 'Arras' },
-  { team: 'u14', comp: U14, date: '2027-01-24T15:00:00+01:00', home: true, venueTbc: true, opponent: 'Tourcoing' },
-  { team: 'u14', comp: U14, date: '2027-01-30T20:00:00+01:00', home: false, opponent: 'Denain' },
-  { team: 'u14', comp: U14, date: '2027-02-06T18:30:00+01:00', home: false, opponent: 'Arras' },
-  { team: 'u14', comp: U14, date: '2027-02-07T13:30:00+01:00', home: true, venueTbc: true, opponent: 'Laon' },
-  { team: 'u14', comp: U14, date: '2027-03-13T19:00:00+01:00', home: false, opponent: 'Laon' },
-  { team: 'u14', comp: U14, date: '2027-03-14T13:30:00+01:00', home: true, venueTbc: true, opponent: 'Douaisis' },
-  { team: 'u14', comp: U14, date: '2027-03-21T14:00:00+01:00', home: false, opponent: 'Douaisis' },
-  { team: 'u14', comp: U14, date: '2027-04-04T13:30:00+02:00', home: true, venueTbc: true, opponent: 'Denain' },
-]
+export const MATCHES = season.matches
+const fmtUpdated = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' })
+export const DATA_UPDATED = fmtUpdated.format(new Date(`${season.updated}T12:00:00Z`))
 
 export const VALUES = [
   {
