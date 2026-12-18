@@ -97,7 +97,6 @@
       radial-gradient(ellipse 22% 9% at 55% 75%, rgb(0 229 255 / 0.1), transparent 70%),
       radial-gradient(ellipse 10% 14% at 85% 65%, rgb(0 229 255 / 0.12), transparent 70%);
     animation: drift 18s ease-in-out infinite alternate;
-    will-change: transform;
   }
   .caustics.slow {
     animation-duration: 26s;
@@ -160,13 +159,50 @@ html.calm *, html.calm *::before, html.calm *::after {
 }
 html.calm .bubble { display: none; }
 
+/* Barre de progression (sous le header) */
+.progress-bar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 60;
+  height: 3px;
+  transform-origin: left;
+  background: linear-gradient(90deg, var(--color-pool), var(--color-neon), #fff);
+}
+@supports (animation-timeline: scroll()) {
+  .progress-css {
+    transform: scaleX(0);
+    animation: progress-grow linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+@keyframes progress-grow { to { transform: scaleX(1); } }
+
+/* Bandeau défilant */
+.marquee-row { animation: marquee linear infinite; will-change: transform; }
+.marquee-row.reverse { animation-direction: reverse; }
+.marquee-paused .marquee-row { animation-play-state: paused; }
+@keyframes marquee { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
+
+/* Écrans tactiles : décor permanent réduit à la ligne d'eau et aux vagues, pas de flou sous l'en-tête */
+@media (pointer: coarse) {
+  .bubble { display: none; }
+  .caustics, .scene-caustics, .animate-ping { animation: none !important; }
+  .caustics { will-change: auto; }
+  .frost {
+    background: rgb(4 16 30 / 0.94);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
 /* Mode allégé (pas d'accélération graphique) : décor figé, contenu et transitions conservés */
 html.lite .wl-move,
 html.lite .wl-hold,
 html.lite .wave-move,
 html.lite .caustics,
 html.lite .scene-caustics,
-html.lite .animate-ping {
+html.lite .animate-ping,
+html.lite .marquee-row {
   animation: none !important;
 }
 html.lite .bubble { display: none; }

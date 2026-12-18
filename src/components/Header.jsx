@@ -10,9 +10,14 @@ export default function Header() {
   const [active, setActive] = useState('accueil')
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24)
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
+    // Repère invisible de 24 px en haut de page : l'en-tête change quand il sort de l'écran.
+    // Aucun calcul pendant le défilement (un écouteur « scroll » relisait la position à chaque événement).
+    const mark = document.createElement('div')
+    mark.setAttribute('aria-hidden', 'true')
+    mark.style.cssText = 'position:absolute;top:0;left:0;width:1px;height:24px;pointer-events:none;visibility:hidden'
+    document.body.prepend(mark)
+    const top = new IntersectionObserver(([e]) => setScrolled(!e.isIntersecting))
+    top.observe(mark)
     const io = new IntersectionObserver(
       (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
       { rootMargin: '-45% 0px -50% 0px' },
@@ -22,7 +27,8 @@ export default function Header() {
       if (el) io.observe(el)
     })
     return () => {
-      window.removeEventListener('scroll', onScroll)
+      top.disconnect()
+      mark.remove()
       io.disconnect()
     }
   }, [])

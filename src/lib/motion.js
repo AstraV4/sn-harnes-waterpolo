@@ -48,7 +48,8 @@ export function useCalm() {
 /* true quand il faut couper les effets liés au défilement */
 export function useNoScrollFx() {
   const calm = useCalm()
-  return calm || osReduced()
+  // écrans tactiles : pas d'effet calculé en JavaScript pendant le défilement
+  return calm || osReduced() || (window.matchMedia?.('(pointer: coarse)').matches ?? false)
 }
 
 /*

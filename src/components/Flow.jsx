@@ -1,26 +1,23 @@
 import { useEffect, useRef, useState } from 'react'
-import { useCalm, useNoScrollFx } from '../lib/motion'
-import {
-  motion,
-  useAnimationFrame,
-  useMotionValue,
-  useScroll,
-  useSpring,
-  useTransform,
-  useVelocity,
-} from 'framer-motion'
+import { motion, useScroll, useSpring } from 'framer-motion'
 
-/* Barre de progression de lecture, sous le header */
-export function ScrollProgress() {
+/*
+ * Barre de progression de lecture, sous le header.
+ * Animation CSS pilotée par le défilement (sur le GPU, sans JavaScript) quand le navigateur
+ * la connaît ; sinon version JavaScript sur ordinateur, rien sur écran tactile.
+ */
+const cssScroll = typeof CSS !== 'undefined' && CSS.supports?.('animation-timeline: scroll()')
+const coarse = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches
+
+function ProgressJs() {
   const { scrollYProgress } = useScroll()
   const scaleX = useSpring(scrollYProgress, { stiffness: 160, damping: 30, restDelta: 0.001 })
-  return (
-    <motion.div
-      aria-hidden="true"
-      className="fixed inset-x-0 top-0 z-[60] h-[3px] origin-left bg-gradient-to-r from-pool via-neon to-white will-change-transform"
-      style={{ scaleX }}
-    />
-  )
+  return <motion.div aria-hidden="true" className="progress-bar will-change-transform" style={{ scaleX }} />
+}
+
+export function ScrollProgress() {
+  if (cssScroll) return <div aria-hidden="true" className="progress-bar progress-css" />
+  return coarse ? null : <ProgressJs />
 }
 
 /* Lumière d'ambiance fixe : glisse et change de teinte selon la section affichée */
@@ -64,30 +61,14 @@ export function Ambient() {
   )
 }
 
-/* Bandeau défilant : deux rangs en sens inverse, accélérés par la vitesse de défilement */
-const wrapX = (v) => `${((((v % 50) + 50) % 50) - 50).toFixed(3)}%`
-
-function Row({ items, base, outline, active }) {
-  const reduce = useCalm()
-  const noScrollFx = useNoScrollFx()
-  const x = useMotionValue(0)
-  const { scrollY } = useScroll()
-  const vel = useSpring(useVelocity(scrollY), { damping: 50, stiffness: 400 })
-  const boost = useTransform(vel, [-2000, 0, 2000], [-4, 0, 4], { clamp: false })
-  const dir = useRef(1)
-  const tx = useTransform(x, wrapX)
-
-  useAnimationFrame((_, dt) => {
-    if (reduce || !active.current) return
-    const b = noScrollFx ? 0 : boost.get()
-    if (b < 0) dir.current = -1
-    else if (b > 0) dir.current = 1
-    x.set(x.get() + base * dir.current * (1 + Math.abs(b)) * (dt / 1000))
-  })
-
+/* Bandeau défilant : deux rangs en sens inverse, animation CSS (sur le GPU, sans JavaScript) */
+function Row({ items, outline, duration, reverse }) {
   const content = [...items, ...items]
   return (
-    <motion.div className="flex w-max whitespace-nowrap will-change-transform" style={{ x: tx }}>
+    <div
+      className={`marquee-row flex w-max whitespace-nowrap ${reverse ? 'reverse' : ''}`}
+      style={{ animationDuration: `${duration}s` }}
+    >
       {[0, 1].map((k) => (
         <div key={k} className="flex shrink-0 items-center">
           {content.map((t, i) => (
@@ -107,26 +88,30 @@ function Row({ items, base, outline, active }) {
           ))}
         </div>
       ))}
-    </motion.div>
+    </div>
   )
 }
 
 export function Marquee() {
   // Le bandeau ne tourne que lorsqu'il est à l'écran
   const box = useRef(null)
-  const active = useRef(false)
+  const [on, setOn] = useState(false)
   useEffect(() => {
-    const io = new IntersectionObserver(([e]) => (active.current = e.isIntersecting), { rootMargin: '100px 0px' })
+    const io = new IntersectionObserver(([e]) => setOn(e.isIntersecting), { rootMargin: '100px 0px' })
     io.observe(box.current)
     return () => io.disconnect()
   }, [])
   return (
-    <div ref={box} aria-hidden="true" className="relative overflow-hidden border-y border-white/10 bg-abyss/80 py-6 md:py-8">
+    <div
+      ref={box}
+      aria-hidden="true"
+      className={`relative overflow-hidden border-y border-white/10 bg-abyss/80 py-6 md:py-8 ${on ? '' : 'marquee-paused'}`}
+    >
       <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-abyss to-transparent md:w-40" />
       <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-abyss to-transparent md:w-40" />
-      <Row items={['SN Harnes', 'Water-polo', 'Nationale 1 · Nationale 3 · U14']} base={-2.2} active={active} />
+      <Row items={['SN Harnes', 'Water-polo', 'Nationale 1 · Nationale 3 · U14']} duration={34} />
       <div className="mt-2 md:mt-3">
-        <Row items={['Bassin Marius-Leclercq', 'Pas-de-Calais', 'Harnes']} base={1.8} outline active={active} />
+        <Row items={['Bassin Marius-Leclercq', 'Pas-de-Calais', 'Harnes']} outline duration={42} reverse />
       </div>
     </div>
   )

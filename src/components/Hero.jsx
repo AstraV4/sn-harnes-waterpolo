@@ -36,6 +36,31 @@ function Line({ children, delay, className = '' }) {
   )
 }
 
+/* Calques du hero : parallaxe et fondu liés au défilement, ou simple bloc sans écouteur */
+const SCROLL_OFFSET = ['start start', 'end start']
+function PlainLayer({ className, children }) {
+  return <div className={className}>{children}</div>
+}
+function ParallaxLayer({ target, className, children }) {
+  const { scrollYProgress } = useScroll({ target, offset: SCROLL_OFFSET })
+  const y = useTransform(scrollYProgress, [0, 1], ['0%', '22%'])
+  const scale = useTransform(scrollYProgress, [0, 1], [1, 1.12])
+  return (
+    <motion.div className={`${className} will-change-transform`} style={{ y, scale }}>
+      {children}
+    </motion.div>
+  )
+}
+function FadeLayer({ target, className, children }) {
+  const { scrollYProgress } = useScroll({ target, offset: SCROLL_OFFSET })
+  const opacity = useTransform(scrollYProgress, [0, 0.7], [1, 0])
+  return (
+    <motion.div className={className} style={{ opacity }}>
+      {children}
+    </motion.div>
+  )
+}
+
 /* Seuls ces chiffres se rafraîchissent chaque seconde, pas tout le hero */
 function HeroTimer({ date }) {
   const now = useNow()
@@ -81,11 +106,10 @@ function TitleLines() {
 export default function Hero() {
   const ref = useRef(null)
   const reduce = useCalm()
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
   const noScrollFx = useNoScrollFx()
-  const bgY = useTransform(scrollYProgress, [0, 1], ['0%', noScrollFx ? '0%' : '22%'])
-  const bgScale = useTransform(scrollYProgress, [0, 1], [1, noScrollFx ? 1 : 1.12])
-  const fade = useTransform(scrollYProgress, [0, 0.7], [1, noScrollFx ? 1 : 0])
+  // Sans effet de défilement (tactile, animations réduites), aucun écouteur de défilement n'est créé
+  const Bg = noScrollFx ? PlainLayer : ParallaxLayer
+  const Content = noScrollFx ? PlainLayer : FadeLayer
 
   const [w, setW] = useState(0)
   useEffect(() => {
@@ -110,7 +134,7 @@ export default function Hero() {
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 1.8, ease }}
       >
-      <motion.div className="absolute inset-0 will-change-transform" style={{ y: bgY, scale: bgScale }}>
+      <Bg target={ref} className="absolute inset-0">
         {/* Photo d'illustration (Wikimedia Commons, voir PHOTO_CREDITS) : à remplacer par une photo du club. */}
         <img
           src={HERO_IMG}
@@ -122,7 +146,7 @@ export default function Hero() {
         <div className="absolute inset-0 bg-gradient-to-r from-abyss/80 via-abyss/30 to-transparent" />
         <WaterShader key={String(reduce)} calm={reduce} image={HERO_IMG} focus={HERO_FOCUS} />
         <div className="absolute inset-0 bg-gradient-to-b from-abyss/30 via-transparent to-abyss" />
-      </motion.div>
+      </Bg>
       </motion.div>
       {!reduce && (
         <motion.div
@@ -144,7 +168,7 @@ export default function Hero() {
         ))}
       </div>
 
-      <motion.div style={{ opacity: fade }} className="wrap will-change-[opacity] flex flex-1 flex-col justify-center pb-24 pt-28 md:pb-40 md:pt-32">
+      <Content target={ref} className="wrap flex flex-1 flex-col justify-center pb-24 pt-28 md:pb-40 md:pt-32">
         <motion.p
           className="eyebrow flex flex-wrap items-center gap-x-3 gap-y-1"
           initial={reduce ? false : { opacity: 0, y: 12 }}
@@ -212,7 +236,7 @@ export default function Hero() {
             </RippleButton>
           </div>
         </motion.div>
-      </motion.div>
+      </Content>
 
       {next && (
         <motion.a
