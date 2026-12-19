@@ -1,6 +1,6 @@
 {
   "source": "FFN extraNat",
-  "updated": "2026-12-18",
+  "updated": "2026-12-19",
   "matches": [
     {
       "ffnId": "96072",
@@ -181,7 +181,11 @@
       "comp": "N3 Hauts-de-France",
       "date": "2026-12-18T21:15:00+01:00",
       "home": false,
-      "opponent": "Saint-Quentin"
+      "opponent": "Saint-Quentin",
+      "score": [
+        32,
+        11
+      ]
     },
     {
       "ffnId": "97879",
